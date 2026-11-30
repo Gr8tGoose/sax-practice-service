@@ -7,6 +7,13 @@ from pathlib import Path
 PROJECT_ROOT = Path(__file__).resolve().parent.parent
 
 
+def database_uri(value):
+    """Select psycopg for provider-issued PostgreSQL connection strings."""
+    if value and value.startswith("postgresql://"):
+        return "postgresql+psycopg://" + value[len("postgresql://"):]
+    return value
+
+
 class Config:
     SECRET_KEY = os.environ.get("SAX_SECRET")
     JWT_SECRET_KEY = os.environ.get("SAX_JWT_SECRET") or SECRET_KEY
@@ -18,7 +25,7 @@ class Config:
 class DevelopmentConfig(Config):
     DEBUG = True
     TESTING = False
-    SQLALCHEMY_DATABASE_URI = os.environ.get("SAX_DATABASE_URI") or (
+    SQLALCHEMY_DATABASE_URI = database_uri(os.environ.get("SAX_DATABASE_URI")) or (
         "sqlite:///" + str(PROJECT_ROOT / "practice-dev.db")
     )
 
@@ -34,4 +41,4 @@ class TestingConfig(Config):
 class ProductionConfig(Config):
     DEBUG = False
     TESTING = False
-    SQLALCHEMY_DATABASE_URI = os.environ.get("SAX_DATABASE_URI")
+    SQLALCHEMY_DATABASE_URI = database_uri(os.environ.get("SAX_DATABASE_URI"))

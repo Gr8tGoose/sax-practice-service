@@ -53,6 +53,12 @@ Verified on November 30, 2026 with Docker Compose and a disposable clone: Postgr
 
 If startup fails, run `docker compose ps` and `docker compose logs web db --tail=50` first. A web container that exits during startup points to a missing setting or migration error. If the host gets an empty reply, check that Gunicorn binds to `0.0.0.0` inside the container. If `/health` returns a database error, check `SAX_DATABASE_URI` and the `db` service health. Rebuild and repeat the health, write, read, and restart checks after each configuration fix.
 
+## Render deployment
+
+The included `render.yaml` defines a free Docker web service and a free Postgres database. Create a Render Blueprint from this public repository. Render generates separate `SAX_SECRET` and `SAX_JWT_SECRET` values and supplies the database connection string. The app selects the psycopg driver for that connection string, applies migrations on startup, and serves `/health` for Render's health check. Copy the resulting HTTPS service URL and repeat the registration, login, session, and ownership requests above against that URL.
+
+Render's free Postgres database expires after 30 days and has no backups. This setup is suitable for a course demonstration, not long-term data storage.
+
 ## API paths
 
 | Method | Path | Purpose |

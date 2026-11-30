@@ -1,0 +1,24 @@
+services:
+  - type: web
+    name: sax-practice-service
+    runtime: docker
+    plan: free
+    healthCheckPath: /health
+    envVars:
+      - key: SAX_ENV
+        value: production
+      - key: SAX_SECRET
+        generateValue: true
+      - key: SAX_JWT_SECRET
+        generateValue: true
+      - key: SAX_DATABASE_URI
+        fromDatabase:
+          name: sax-practice-db
+          property: connectionString
+
+databases:
+  - name: sax-practice-db
+    databaseName: sax_practice
+    user: sax_practice
+    plan: free
+    ipAllowList: []
