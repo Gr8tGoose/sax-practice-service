@@ -55,6 +55,10 @@ If startup fails, run `docker compose ps` and `docker compose logs web db --tail
 
 ## Render deployment
 
+Live API: https://sax-practice-service.onrender.com/health
+
+Verified on November 30, 2026: Render deployed the web service and PostgreSQL database, applied all four migrations, and returned HTTP 200 from the public health endpoint. Live requests also confirmed registration (201), duplicate username rejection (409), login (200), invalid credentials (401), session creation (201), owner read (200), and another user's read blocked (404).
+
 The included `render.yaml` defines a free Docker web service and a free Postgres database. Create a Render Blueprint from this public repository. Render generates separate `SAX_SECRET` and `SAX_JWT_SECRET` values and supplies the database connection string. The app selects the psycopg driver for that connection string, applies migrations on startup, and serves `/health` for Render's health check. Copy the resulting HTTPS service URL and repeat the registration, login, session, and ownership requests above against that URL.
 
 Render's free Postgres database expires after 30 days and has no backups. This setup is suitable for a course demonstration, not long-term data storage.
