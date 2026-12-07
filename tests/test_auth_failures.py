@@ -219,6 +219,38 @@ class AuthFailuresTest(unittest.TestCase):
             "VALIDATION_ERROR",
         )
 
+    def test_summary_requires_auth_and_counts_only_the_owner(self):
+        second_credentials = {
+            "username": "summary_other",
+            "password": "AnotherDisposablePass123!",
+        }
+        self.assertEqual(self.client.post("/auth/register", json=second_credentials).status_code, 201)
+        first_token = self.client.post("/auth/login", json=self.credentials).json["access_token"]
+        second_token = self.client.post("/auth/login", json=second_credentials).json["access_token"]
+        first_headers = {"Authorization": "Bearer " + first_token}
+        second_headers = {"Authorization": "Bearer " + second_token}
+
+        self.assertEqual(self.client.get("/sessions/summary").status_code, 401)
+        self.assertEqual(
+            self.client.get("/sessions/summary", headers=second_headers).json,
+            {"total_sessions": 0, "total_minutes": 0},
+        )
+        for minutes in (20, 35):
+            created = self.client.post(
+                "/sessions",
+                json={"practice_date": "2026-11-30", "minutes": minutes, "focus": "Long tones"},
+                headers=first_headers,
+            )
+            self.assertEqual(created.status_code, 201)
+        self.assertEqual(
+            self.client.get("/sessions/summary", headers=first_headers).json,
+            {"total_sessions": 2, "total_minutes": 55},
+        )
+        self.assertEqual(
+            self.client.get("/sessions/summary", headers=second_headers).json,
+            {"total_sessions": 0, "total_minutes": 0},
+        )
+
 
 if __name__ == "__main__":
     unittest.main()
