@@ -82,3 +82,17 @@ Pass the JWT as `Authorization: Bearer <token>` on protected requests.
 `run.py` loads the ignored local `.env` file. `.env.example` contains placeholders only. `SAX_ENV` chooses `development`, `testing`, or `production`. `SAX_DATABASE_URI` overrides the development database and is required in production. `SAX_TEST_DATABASE_URI` can point tests to an isolated database. `SAX_JWT_LIFETIME_SECONDS` sets the token lifetime.
 
 After a model change, generate a revision with `flask --app run.py db migrate -m "Describe model change"`, inspect it, and apply it with `flask --app run.py db upgrade`. Commit the reviewed revision with the code change.
+
+## Authentication and ownership
+
+`require_auth` in `sax_practice/auth/decorators.py` checks the Bearer header, verifies the JWT signature and expiry, requires the `sub` and `exp` claims, and stores the verified subject as `g.user_id`. Missing, invalid, or expired credentials return 401. This is authentication: it establishes who made the request.
+
+The session detail, update, and delete routes in `sax_practice/sessions/__init__.py` compare `PracticeSession.user_id` with `g.user_id` before returning or changing a record. This is authorization: it decides whether that authenticated user may access the record. Both a missing session and another user's session return 404, so the API does not disclose whether someone else's record exists. The admin route separately checks the authenticated user's role and returns 403 when it is not `admin`.
+
+Login and registration do not currently have an application rate limiter. Repeated invalid logins return 401, and invalid registration input returns 400; do not claim a 429 response without adding and testing a limiter.
+
+## Database configuration
+
+`ProductionConfig` reads `SAX_DATABASE_URI` from the environment and passes it through `database_uri()`. The helper converts a provider URL beginning with `postgresql://` to `postgresql+psycopg://` for the psycopg driver. The application factory loads the selected configuration before initializing SQLAlchemy. Keeping the address in configuration lets the same code run against different databases without committing credentials.
+
+In Docker Compose, `compose.yaml` supplies `postgresql+psycopg://${POSTGRES_USER}:${POSTGRES_PASSWORD}@db:5432/${POSTGRES_DB}`; `db` is the database container's service name. On Render, `render.yaml` supplies `SAX_DATABASE_URI` from the managed PostgreSQL service. Its concrete value is provided at runtime and is not committed to the repository.
