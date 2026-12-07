@@ -72,6 +72,7 @@ Render's free Postgres database expires after 30 days and has no backups. This s
 | `POST` | `/auth/login` | Obtain a Bearer JWT |
 | `GET`, `PATCH` | `/users/me` | Read or update the current profile |
 | `GET`, `POST` | `/sessions` | List or create the current user's sessions |
+| `GET` | `/sessions/summary` | Count the current user's sessions and total practice minutes |
 | `GET`, `PATCH`, `DELETE` | `/sessions/<id>` | Read, update, or delete an owned session |
 | `GET` | `/admin/users` | Admin-only user list |
 
