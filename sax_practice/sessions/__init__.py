@@ -59,6 +59,18 @@ def list_sessions():
     })
 
 
+@sessions_bp.get("/summary")
+@require_auth
+def session_summary():
+    total_sessions, total_minutes = db.session.execute(
+        db.select(
+            db.func.count(PracticeSession.id),
+            db.func.coalesce(db.func.sum(PracticeSession.minutes), 0),
+        ).where(PracticeSession.user_id == g.user_id)
+    ).one()
+    return jsonify({"total_sessions": total_sessions, "total_minutes": total_minutes})
+
+
 @sessions_bp.post("")
 @require_auth
 def create_session():
